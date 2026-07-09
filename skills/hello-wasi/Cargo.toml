@@ -1,0 +1,9 @@
+[package]
+name = "hello-wasi"
+version = "0.1.0"
+edition = "2021"
+
+# The binary defaults to the package name ("hello-wasi"), producing:
+#   target/wasm32-wasip1/release/hello-wasi.wasm
+# Skill directory name == crate name == wasm binary name, so tooling/validate.sh
+# and the Makefile can derive paths generically.

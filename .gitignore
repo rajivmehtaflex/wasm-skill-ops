@@ -1,0 +1,14 @@
+# Rust build artifacts
+target/
+*.wasm
+
+# Python
+__pycache__/
+*.pyc
+
+# Wasmtime install (per-user)
+.wasmtime/
+
+# Agent-local state (do not ship)
+.claude/settings.local.json
+.hermes/
