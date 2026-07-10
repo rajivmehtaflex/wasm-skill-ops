@@ -44,3 +44,9 @@ multi-language components. This repo deliberately uses the pragmatic, well-suppo
 `wasm32-wasip1` target (Preview 1) via plain `cargo build`, which Wasmtime runs natively.
 Adopting the component model (`wasm32-wasip2` / `cargo-component`) is a future extension, not
 a requirement for secure skill execution.
+
+## Workflow diagram
+
+See [`workflow-diagram.md`](./workflow-diagram.md) for an ASCII diagram of the
+complete end-to-end pipeline — from Rust source compilation to `.wasm` binary,
+skill wrapping, and agent invocation.
