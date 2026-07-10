@@ -15,12 +15,12 @@ fit for running agent-generated or agent-supplied input safely.
 
 ## Security model
 
-- **Primary control** — `run_skill.py` runs `wasmtime run <wasm> <input>` with **no**
+- **Primary control** — `run_skill.sh` runs `wasmtime run <wasm> <input>` with **no**
   `--dir`, `-S`, or `--env`. The guest therefore has no filesystem, environment, or network
   access regardless of what input it receives.
 - **Defense-in-depth** — input is validated against an allowlist
   (`^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$`, must **start with an alphanumeric**) in both the
-  Rust guest (`main.rs`) and the Python bridge (`run_skill.py`). The alphanumeric-start rule
+  Rust guest (`main.rs`) and the shell bridge (`run_skill.sh`). The alphanumeric-start rule
   means the value can never be parsed as a wasmtime CLI flag, so it is passed directly with
   **no `--` separator** — Wasmtime 46 passes every token after the module verbatim to the
   guest, so a literal `--` would leak into `argv[1]`.

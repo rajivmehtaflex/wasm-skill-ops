@@ -24,5 +24,5 @@ access — at near-native speed (1–5ms cold start) without exposing the host k
 
 ## Execution Mapping
 ```bash
-python3 /content/wasm-skill-ops/skills/hello-wasi/run_skill.py "{name}"
+/content/wasm-skill-ops/skills/hello-wasi/run_skill.sh "{name}"
 ```

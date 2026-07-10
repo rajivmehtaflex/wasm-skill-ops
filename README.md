@@ -25,7 +25,7 @@ make install-skill  # symlink skill(s) into /content/.claude/skills/ for Claude 
 ```
 skills/<name>/      # one self-contained, buildable WASI skill per directory
   SKILL.md          # Claude Code skill manifest (frontmatter + body)
-  run_skill.py      # Python executor bridge -> wasmtime
+  run_skill.sh      # POSIX shell bridge -> wasmtime
   Cargo.toml
   src/main.rs       # sandboxed guest logic
 tooling/            # provision.sh, validate.sh
@@ -38,7 +38,7 @@ Adding a skill: drop a new `skills/<name>/` (dir name == crate name == wasm bina
 
 ## Security model
 
-The primary isolation is the **WASI capability sandbox**: `run_skill.py` invokes
+The primary isolation is the **WASI capability sandbox**: `run_skill.sh` invokes
 `wasmtime run <wasm> -- <input>` with no `--dir` / `-S` / `--env`, so the guest cannot touch
 the host filesystem, environment, or network **regardless of input**. An input allowlist in
 both the guest and the bridge is defense-in-depth. A 2s timeout bounds runaway execution.

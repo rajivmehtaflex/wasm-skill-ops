@@ -51,7 +51,7 @@ yet — `make provision` installs them.
 ├── skills/                        # one self-contained dir per WASI skill
 │   └── hello-wasi/                # the blueprint skill (first of N)
 │       ├── SKILL.md               # Claude Code skill manifest (frontmatter + body)
-│       ├── run_skill.py           # Python executor bridge
+│       ├── run_skill.sh           # POSIX shell bridge
 │       ├── Cargo.toml             # crate name == dir name == wasm binary name
 │       └── src/
 │           └── main.rs            # sandboxed tool logic (allowlist-validated)
@@ -92,7 +92,7 @@ name**, which lets `validate.sh` and the `Makefile` derive paths generically.
   //       else print greeting.
   ```
 
-### 4.2 `skills/hello-wasi/run_skill.py` (bridge, stdlib-only)
+### 4.2 `skills/hello-wasi/run_skill.sh` (bridge, POSIX shell)
 - Resolves the `.wasm` path **relative to its own location** (no hardcoded `~/hermes...`).
 - Re-validates the input with the same allowlist (regex) **before** invoking Wasmtime.
 - Invokes `wasmtime run <wasm> <name>` (no `--` separator — the validated name can't start
@@ -112,7 +112,7 @@ name**, which lets `validate.sh` and the `Makefile` derive paths generically.
 - Body: `## Description`, `## Usage / Prompts`, `## Execution Mapping` with a **closed**
   bash fence invoking the bridge by absolute path:
   ```bash
-  python3 /content/wasm-skill-ops/skills/hello-wasi/run_skill.py "{name}"
+  /content/wasm-skill-ops/skills/hello-wasi/run_skill.sh "{name}"
   ```
 
 ### 4.4 `tooling/provision.sh` (idempotent, non-interactive)
@@ -138,7 +138,7 @@ Targets:
 - `provision` → `./tooling/provision.sh`
 - `build` → loop `skills/*/` with a `Cargo.toml`, `cargo build --target wasm32-wasip1 --release` in each
 - `test` → loop `skills/*/`, run `./tooling/validate.sh <name>`
-- `run` → `python3 skills/$(SKILL)/run_skill.py "$(NAME)"` (`NAME=...` on the command line)
+- `run` → `./skills/$(SKILL)/run_skill.sh "$(NAME)"` (`NAME=...` on the command line)
 - `install-skill` → `mkdir -p /content/.claude/skills && ln -sfn $(CURDIR)/skills/$(SKILL) /content/.claude/skills/$(SKILL)`
 - `clean` → `cargo clean` in each skill dir
 
@@ -167,7 +167,7 @@ Targets:
 ## 6. Ordered implementation steps
 
 1. Scaffold the tree above (dirs, `.gitignore`, `README.md`, `docs/architecture.md`).
-2. Write `skills/hello-wasi/Cargo.toml`, `src/main.rs` (hardened), `run_skill.py`, `SKILL.md`.
+2. Write `skills/hello-wasi/Cargo.toml`, `src/main.rs` (hardened), `run_skill.sh`, `SKILL.md`.
 3. Write `tooling/provision.sh`, `tooling/validate.sh`, and the `Makefile`.
 4. **Verify end-to-end on this host** (§7).
 5. `make install-skill` to expose it under `/content/.claude/skills/`.
@@ -202,7 +202,7 @@ Expected: `make test` prints `=== PIPELINE VERIFICATION COMPLETE ===` with all 4
   One-time cost; subsequent builds are fast.
 - **Crate/binary name** must equal the skill dir name (`hello-wasi`) so `validate.sh` derives
   `hello-wasi.wasm` correctly.
-- **`run_skill.py` stays stdlib-only** (no pip/venv needed) — keeps the bridge dependency-free.
+- **`run_skill.sh` stays POSIX-shell-only** (sh + grep + timeout) — no Python/venv needed — keeps the bridge dependency-free.
 - **Root container** — `provision.sh` detects uid 0 and drops `sudo`, since `sudo` may be absent.
 - **`--` separator leaks into guest argv** *(resolved during implementation)* — Wasmtime 46
   passes every token after the module verbatim to the guest as a WASI CLI argument; a literal

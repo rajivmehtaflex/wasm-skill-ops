@@ -30,7 +30,7 @@ test: ## Run the validation suite for every skill
 	done
 
 run: ## Run a skill's bridge: make run SKILL=hello-wasi NAME=Ada
-	@python3 skills/$(SKILL)/run_skill.py "$(NAME)"
+	@./skills/$(SKILL)/run_skill.sh "$(NAME)"
 
 install-skill: ## Symlink a skill into /content/.claude/skills so Claude Code loads it
 	@mkdir -p /content/.claude/skills

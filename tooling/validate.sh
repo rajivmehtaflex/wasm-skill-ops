@@ -27,22 +27,22 @@ else
     fail "[1/4] direct wasmtime (valid input)"
 fi
 
-# 2. Python bridge with valid input -> success message.
-if python3 "$SKILL_DIR/run_skill.py" "Unattended Run Mode" 2>&1 | grep -q "Success"; then
-    pass "[2/4] python bridge (valid input)"
+# 2. Shell bridge with valid input -> success message.
+if "$SKILL_DIR/run_skill.sh" "Unattended Run Mode" 2>&1 | grep -q "Success"; then
+    pass "[2/4] shell bridge (valid input)"
 else
-    fail "[2/4] python bridge (valid input)"
+    fail "[2/4] shell bridge (valid input)"
 fi
 
 # 3. Security (negative): path-traversal payload MUST be rejected (non-zero exit).
-if python3 "$SKILL_DIR/run_skill.py" "../../etc/passwd" >/dev/null 2>&1; then
+if "$SKILL_DIR/run_skill.sh" "../../etc/passwd" >/dev/null 2>&1; then
     fail "[3/4] security: reject '../../etc/passwd'"
 else
     pass "[3/4] security: reject '../../etc/passwd'"
 fi
 
 # 4. Security (positive): a valid multiword name MUST round-trip into the greeting.
-if python3 "$SKILL_DIR/run_skill.py" "Ada Lovelace" 2>&1 | grep -q "Hello, Ada Lovelace!"; then
+if "$SKILL_DIR/run_skill.sh" "Ada Lovelace" 2>&1 | grep -q "Hello, Ada Lovelace!"; then
     pass "[4/4] security: accept 'Ada Lovelace'"
 else
     fail "[4/4] security: accept 'Ada Lovelace'"

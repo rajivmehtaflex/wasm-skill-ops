@@ -50,20 +50,20 @@ This diagram shows the complete lifecycle: from Rust source compilation to
 │  ├── Cargo.toml              ─ ┐  (build config)                       │
 │  ├── src/main.rs             ─┘  (Rust guest source)                   │
 │  ├── target/.../<name>.wasm   ─ ┐  (compiled binary, gitignored)       │
-│  ├── run_skill.py            ─┤  (Python bridge, stdlib-only)          │
+│  ├── run_skill.sh            ─┤  (POSIX shell bridge)                 │
 │  └── SKILL.md                ─┘  (agent manifest: YAML frontmatter)    │
 │                                                                        │
 │  ┌─────────────────┐   ┌──────────────────┐   ┌────────────────────┐  │
-│  │  <name>.wasm    │   │  run_skill.py    │   │  SKILL.md          │  │
+│  │  <name>.wasm    │   │  run_skill.sh    │   │  SKILL.md          │  │
 │  │  (sandbox guest)│   │  (bridge layer)  │   │  (agent manifest)  │  │
 │  │                 │   │                  │   │                    │  │
 │  │  • Rust compiled│   │  • Validates     │   │  • name: <name>    │  │
-│  │    to wasm32-   │   │    input (regex) │   │  • description:    │  │
-│  │    wasip1       │   │  • Invokes       │   │    trigger text    │  │
-│  │  • Allowlist    │   │    wasmtime with │   │  • Execution       │  │
-│  │    validation   │   │    ZERO caps     │   │    Mapping (bash)  │  │
+│  │    to wasm32-   │   │    input (regex) │   │    trigger text    │  │
+│  │    wasip1       │   │  • Invokes       │   │  • Execution       │  │
+│  │  • Allowlist    │   │    wasmtime with │   │    Mapping (bash)  │  │
+│  │    validation   │   │    ZERO caps     │   │                    │  │
 │  │    (defense in  │   │  • 2s timeout    │   │                    │  │
-│  │    depth)       │   │  • stdlib only   │   │                    │  │
+│  │    depth)       │   │  • POSIX shell   │   │                    │  │
 │  └─────────────────┘   └──────────────────┘   └────────────────────┘  │
 │                                                                        │
 │  Install (expose to agent):                                            │
@@ -84,7 +84,7 @@ This diagram shows the complete lifecycle: from Rust source compilation to
 │      ▲                                                           │     │
 │      │                                                           ▼     │
 │      │  ┌──────────────────────────────────────────────────────────┐  │
-│      │  │              run_skill.py "<input>"                      │  │
+│      │  │              run_skill.sh "<input>"                       │  │
 │      │  │                                                        │  │
 │      │  │  1. Validate input against allowlist regex              │  │
 │      │  │     ^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$                  │  │
@@ -132,7 +132,7 @@ This diagram shows the complete lifecycle: from Rust source compilation to
 ```
 Rust source ──cargo build──▶ .wasm binary ──wrap with──▶ Skill directory ──agent reads──▶ invocation
                                                                                          │
-  src/main.rs    wasm32-wasip1    target/.../      run_skill.py     SKILL.md      Agentic AI
+  src/main.rs    wasm32-wasip1    target/.../      run_skill.sh     SKILL.md      Agentic AI
   Cargo.toml     --release        <name>.wasm      (bridge)         (manifest)    calls bridge
 ```
 
@@ -144,7 +144,7 @@ Rust source ──cargo build──▶ .wasm binary ──wrap with──▶ Ski
                     INPUT VALIDATION (defense-in-depth)
                     ════════════════════════════════════
 
-  Agent input ──▶ run_skill.py ──▶ wasmtime CLI ──▶ .wasm guest
+  Agent input ──▶ run_skill.sh ──▶ wasmtime CLI ──▶ .wasm guest
                    │                  │                  │
                    │ regex check      │ no --dir         │ regex check
                    │ ^[A-Za-z0-9]     │ no -S            │ (same pattern)
@@ -165,7 +165,7 @@ Rust source ──cargo build──▶ .wasm binary ──wrap with──▶ Ski
 1. mkdir skills/<new-name>/
 2. Create Cargo.toml       (name = "<new-name>")
 3. Create src/main.rs      (your sandboxed logic + allowlist)
-4. Create run_skill.py     (copy from hello-wasi, update WASM_PATH)
+4. Create run_skill.sh     (copy from hello-wasi, update WASM_PATH)
 5. Create SKILL.md         (name, description, execution mapping)
 6. make build              → compiles <new-name>.wasm
 7. make test               → runs validate.sh <new-name>
@@ -181,7 +181,7 @@ Rust source ──cargo build──▶ .wasm binary ──wrap with──▶ Ski
 make provision ──▶ tooling/provision.sh ──▶ rustup + wasm32-wasip1 + wasmtime
 make build     ──▶ cargo build (per skill) ──▶ .wasm binaries
 make test      ──▶ tooling/validate.sh (per skill) ──▶ 4 checks each
-make run       ──▶ python3 skills/<name>/run_skill.py "<input>"
+make run       ──▶ skills/<name>/run_skill.sh "<input>"
 make install-* ──▶ symlinks skill into agent's discovery path
 make clean     ──▶ cargo clean (per skill)
 ```

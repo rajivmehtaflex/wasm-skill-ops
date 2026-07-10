@@ -33,7 +33,7 @@ later builds are sub-second. When invoking scripts directly instead of via `make
 ## Architecture
 
 **Skill = directory.** Each `skills/<name>/` is a self-contained, independently buildable unit:
-`Cargo.toml` + `src/main.rs` (the sandboxed guest) + `run_skill.py` (the bridge) + `SKILL.md`
+`Cargo.toml` + `src/main.rs` (the sandboxed guest) + `run_skill.sh` (the bridge) + `SKILL.md`
 (the Claude Code manifest). `make build` / `make test` glob `skills/*/` that contain a
 `Cargo.toml`, so adding a skill is just dropping a new directory — there is no registry to edit.
 
@@ -41,12 +41,12 @@ later builds are sub-second. When invoking scripts directly instead of via `make
 name.* `tooling/validate.sh` and the build flow derive `target/wasm32-wasip1/release/<name>.wasm`
 from the directory name. Rename one without the others and build/test silently break.
 
-**Execution flow:** `SKILL.md` → Claude Code calls `run_skill.py "<input>"` → the bridge
+**Execution flow:** `SKILL.md` → Claude Code calls `run_skill.sh "<input>"` → the bridge
 validates input, then runs `wasmtime run <wasm> <input>` and streams stdout/stderr.
 
 ## Critical invariants
 
-- **The WASI capability sandbox is the real security boundary, not the input check.** `run_skill.py`
+- **The WASI capability sandbox is the real security boundary, not the input check.** `run_skill.sh`
   invokes Wasmtime with **no `--dir` / `-S` / `--env`**, so the guest has zero filesystem,
   environment, and network authority *regardless of input*. The allowlist is defense-in-depth.
   If a skill ever needs FS/env/net access, that must be an explicit, justified capability grant —
@@ -60,7 +60,7 @@ validates input, then runs `wasmtime run <wasm> <input>` and streams stdout/stde
   validation + pass-through, no `--`). `validate.sh` tests assert the *actual input* round-trips, so
   regressions here are caught.
 
-- **`run_skill.py` stays Python-stdlib-only** (subprocess/sys/os/re) — no pip dependencies.
+- **`run_skill.sh` stays POSIX-shell-only** (sh + grep + timeout) — no Python or pip dependencies.
 
 - **Target is `wasm32-wasip1` (Preview 1)** via plain `cargo build`. The component model / WIT /
   `wasm32-wasip2` / `cargo-component` is deliberately *not* used here (the blueprint over-claims it);
